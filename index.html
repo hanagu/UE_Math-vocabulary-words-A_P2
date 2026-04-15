@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Math Vocabulary Quiz</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- React & ReactDOM -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  
+  <!-- Babel for JSX -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+  <div id="root" class="flex-grow flex flex-col"></div>
+
+  <!-- Universal CSS Watermark -->
+  <div style="position: fixed; top: 16px; right: 20px; color: rgba(251, 146, 60, 0.5); font-weight: 800; font-size: 1.1rem; text-align: right; line-height: 1.3; letter-spacing: 0.05em; pointer-events: none; user-select: none; z-index: 9999;">
+    ELL Class<br>with Ms. Hana
+  </div>
+
+  <script type="text/babel">
+    const { useState, useEffect } = React;
+
+    // SVG Icons
+    const VolumeIcon = () => (
+      <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+      </svg>
+    );
+
+    const CheckIcon = () => (
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" className="text-green-600">
+        <polyline points="20 6 9 17 4 12"></polyline>
+      </svg>
+    );
+
+    const XIcon = () => (
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" className="text-red-600">
+        <line x1="18" y1="6" x2="6" y2="18"></line>
+        <line x1="6" y1="6" x2="18" y2="18"></line>
+      </svg>
+    );
+
+    // Comprehensive Math Vocabulary Data
+    // `groupId` strictly prevents words with identical/similar meanings from appearing together as options.
+    const rawVocabData = [
+      // 1. Numbers & Place Value
+      { word: "equal to", pron: "/ˈiːkwəl tuː/", kr: "같다", cn: "等于 (děng yú)", jp: "等しい (ひとしい)", groupId: "compare" },
+      { word: "less than", pron: "/lɛs ðæn/", kr: "~보다 작은", cn: "小于 (xiǎo yú)", jp: "より小さい (よりちいさい)", groupId: "compare" },
+      { word: "greater than", pron: "/ˈɡreɪtər ðæn/", kr: "~보다 큰", cn: "大于 (dà yú)", jp: "より大きい (よりおおきい)", groupId: "compare" },
+      { word: "digit", pron: "/ˈdɪdʒɪt/", kr: "숫자, 자릿수", cn: "数字 (shù zì)", jp: "数字、桁 (すうじ、けた)", groupId: "num" },
+      { word: "place value", pron: "/pleɪs ˈvæljuː/", kr: "자릿값", cn: "位值 (wèi zhí)", jp: "位の値 (くらいのあたい)", groupId: "num" },
+      { word: "standard form", pron: "/ˈstændərd fɔːrm/", kr: "표준형 (일반 숫자)", cn: "标准形式 (biāo zhǔn xíng shì)", jp: "標準形 (ひょうじゅんけい)", groupId: "form" },
+      { word: "expanded form", pron: "/ɪkˈspændɪd fɔːrm/", kr: "전개형 (풀어쓴 숫자)", cn: "展开形式 (zhǎn kāi xíng shì)", jp: "展開形 (てんかいけい)", groupId: "form" },
+      { word: "word form", pron: "/wɜːrd fɔːrm/", kr: "문자형 (글로 쓴 숫자)", cn: "文字形式 (wén zì xíng shì)", jp: "文字形 (もじけい)", groupId: "form" },
+      { word: "rounding", pron: "/ˈraʊndɪŋ/", kr: "반올림", cn: "四舍五入 (sì shě wǔ rù)", jp: "四捨五入 (ししゃごにゅう)", groupId: "est" },
+      { word: "estimate", pron: "/ˈɛstɪmət/", kr: "어림잡다", cn: "估算 (gū suàn)", jp: "見積もる (みつもり)", groupId: "est" },
+      { word: "endpoint", pron: "/ˈɛndpɔɪnt/", kr: "끝점", cn: "端点 (duān diǎn)", jp: "端点 (たんてん)" },
+      { word: "halfway", pron: "/ˈhæfweɪ/", kr: "중간의", cn: "中间 (zhōng jiān)", jp: "中間 (ちゅうかん)" },
+      { word: "number line", pron: "/ˈnʌmbər laɪn/", kr: "수직선", cn: "数轴 (shù zhóu)", jp: "数直線 (すうちょくせん)" },
+      { word: "compare", pron: "/kəmˈpɛr/", kr: "비교하다", cn: "比较 (bǐ jiào)", jp: "比較する (ひかくする)", groupId: "compare" },
+      { word: "composite number", pron: "/kəmˈpɒzɪt ˈnʌmbər/", kr: "합성수", cn: "合数 (hé shù)", jp: "合成数 (ごうせいすう)", groupId: "num_type" },
+      { word: "prime number", pron: "/praɪm ˈnʌmbər/", kr: "소수 (1과 자신만 약수)", cn: "质数 (zhì shù)", jp: "素数 (そすう)", groupId: "num_type" },
+      { word: "even number", pron: "/ˈiːvən ˈnʌmbər/", kr: "짝수", cn: "偶数 (ǒu shù)", jp: "偶数 (ぐうすう)", groupId: "parity" },
+      { word: "odd number", pron: "/ɒd ˈnʌmbər/", kr: "홀수", cn: "奇数 (jī shù)", jp: "奇数 (きすう)", groupId: "parity" },
+      { word: "integers", pron: "/ˈɪntɪdʒərz/", kr: "정수", cn: "整数 (zhěng shù)", jp: "整数 (せいすう)", groupId: "sign" },
+      { word: "negative numbers", pron: "/ˈnɛɡətɪv ˈnʌmbərz/", kr: "음수", cn: "负数 (fù shù)", jp: "負の数 (ふのすう)", groupId: "sign" },
+
+      // 2. Operations & Algebraic Thinking
+      { word: "addend", pron: "/ˈædɛnd/", kr: "더해지는 수", cn: "加数 (jiā shù)", jp: "加数 (かすう)", groupId: "add" },
+      { word: "sum", pron: "/sʌm/", kr: "합계, 덧셈 결과", cn: "和 (hé)", jp: "和 (わ)", groupId: "add" },
+      { word: "difference", pron: "/ˈdɪfərəns/", kr: "차이, 뺄셈 결과", cn: "差 (chā)", jp: "差 (さ)", groupId: "sub" },
+      { word: "multiply", pron: "/ˈmʌltɪplaɪ/", kr: "곱하다", cn: "乘 (chéng)", jp: "掛ける (かける)", groupId: "mult" },
+      { word: "multiplication", pron: "/ˌmʌltɪplɪˈkeɪʃən/", kr: "곱셈", cn: "乘法 (chéng fǎ)", jp: "掛け算 (かけざん)", groupId: "mult" },
+      { word: "product", pron: "/ˈprɒdʌkt/", kr: "곱, 곱셈 결과", cn: "积 (jī)", jp: "積 (せき)", groupId: "mult" },
+      { word: "factors", pron: "/ˈfæktərz/", kr: "인수, 약수", cn: "因数 (yīn shù)", jp: "因数 (いんすう)", groupId: "fac_mul" },
+      { word: "multiple", pron: "/ˈmʌltɪpl/", kr: "배수", cn: "倍数 (bèi shù)", jp: "倍数 (ばいすう)", groupId: "fac_mul" },
+      { word: "divide", pron: "/dɪˈvaɪd/", kr: "나누다", cn: "除 (chú)", jp: "割る (わる)", groupId: "div" },
+      { word: "division", pron: "/dɪˈvɪʒən/", kr: "나눗셈", cn: "除法 (chú fǎ)", jp: "割り算 (わりざん)", groupId: "div" },
+      { word: "divisor", pron: "/dɪˈvaɪzər/", kr: "나누는 수", cn: "除数 (chú shù)", jp: "除数 (じょすう)", groupId: "div" },
+      { word: "quotient", pron: "/ˈkwoʊʃənt/", kr: "몫, 나눗셈 결과", cn: "商 (shāng)", jp: "商 (しょう)", groupId: "div" },
+      { word: "remainder", pron: "/rɪˈmeɪndər/", kr: "나머지", cn: "余数 (yú shù)", jp: "余り (あまり)" },
+      { word: "divisible", pron: "/dɪˈvɪzəbl/", kr: "나누어 떨어지는", cn: "可整除的 (kě zhěng chú de)", jp: "割り切れる (わりきれる)", groupId: "div" },
+      { word: "equation", pron: "/ɪˈkweɪʒən/", kr: "방정식 (등호가 있는 식)", cn: "等式 (děng shì)", jp: "方程式 (ほうていしき)", groupId: "exp" },
+      { word: "expression", pron: "/ɪkˈsprɛʃən/", kr: "수식 (등호가 없는 식)", cn: "表达式 (biǎo dá shì)", jp: "式 (しき)", groupId: "exp" },
+      { word: "formula", pron: "/ˈfɔːrmjʊlə/", kr: "공식", cn: "公式 (gōng shì)", jp: "公式 (こうしき)", groupId: "exp" },
+      { word: "algorithm", pron: "/ˈælɡərɪðəm/", kr: "알고리즘, 계산법", cn: "算法 (suàn fǎ)", jp: "アルゴリズム (あるごりずむ)" },
+      { word: "long division", pron: "/lɒŋ dɪˈvɪʒən/", kr: "세로 나눗셈", cn: "长除法 (cháng chú fǎ)", jp: "筆算の割り算 (ひっさんのわりざん)", groupId: "div" },
+      { word: "partial product", pron: "/ˈpɑːrʃəl ˈprɒdʌkt/", kr: "부분곱", cn: "部分积 (bù fén jī)", jp: "部分積 (ぶぶんせき)", groupId: "mult" },
+      { word: "number sentence", pron: "/ˈnʌmbər ˈsɛntəns/", kr: "수식 문장", cn: "数学句子 (shù xué jù zi)", jp: "数式 (すうしき)", groupId: "exp" },
+      { word: "bundling", pron: "/ˈbʌndlɪŋ/", kr: "묶기", cn: "捆绑 (kǔn bǎng)", jp: "束ねる (たばねる)", groupId: "group" },
+      { word: "unbundling", pron: "/ʌnˈbʌndlɪŋ/", kr: "풀기", cn: "拆解 (chāi jiě)", jp: "ばらす (ばらす)", groupId: "ungroup" },
+      { word: "making", pron: "/ˈmeɪkɪŋ/", kr: "만들기 (합치기)", cn: "组成 (zǔ chéng)", jp: "作る (つくる)", groupId: "group" },
+      { word: "breaking", pron: "/ˈbreɪkɪŋ/", kr: "쪼개기, 나누기", cn: "拆分 (chāi fēn)", jp: "分ける (わける)", groupId: "ungroup" },
+      { word: "renaming", pron: "/riːˈneɪmɪŋ/", kr: "이름 바꾸기", cn: "重命名 (zhòng mìng míng)", jp: "言い換える (いいかえる)", groupId: "regroup" },
+      { word: "changing", pron: "/ˈtʃeɪndʒɪŋ/", kr: "바꾸기", cn: "改变 (gǎi biàn)", jp: "変える (かえる)", groupId: "regroup" },
+      { word: "exchanging", pron: "/ɪksˈtʃeɪndʒɪŋ/", kr: "교환하기", cn: "交换 (jiāo huàn)", jp: "交換する (こうかんする)", groupId: "regroup" },
+      { word: "regrouping", pron: "/riːˈɡruːpɪŋ/", kr: "받아올림/받아내림", cn: "重新分组 (chóng xīn fēn zǔ)", jp: "繰り上げ・繰り下がり", groupId: "regroup" },
+      { word: "trading", pron: "/ˈtreɪdɪŋ/", kr: "교환하기 (자리값)", cn: "交换 (jiāo huàn)", jp: "交換 (こうかん)", groupId: "regroup" },
+      { word: "grouping", pron: "/ˈɡruːpɪŋ/", kr: "그룹 짓기", cn: "分组 (fēn zǔ)", jp: "グループ化 (ぐるーぷか)", groupId: "group" },
+      { word: "compose", pron: "/kəmˈpoʊz/", kr: "구성하다 (모으기)", cn: "组成 (zǔ chéng)", jp: "構成する (こうせいする)", groupId: "group" },
+      { word: "decompose", pron: "/ˌdiːkəmˈpoʊz/", kr: "분해하다 (가르기)", cn: "分解 (fēn jiě)", jp: "分解する (ぶんかいする)", groupId: "ungroup" },
+      { word: "distribute", pron: "/dɪˈstrɪbjuːt/", kr: "분배하다", cn: "分配 (fēn pèi)", jp: "分配する (ぶんぱいする)" },
+      { word: "associative property", pron: "/əˈsoʊʃiətɪv ˈprɒpərti/", kr: "결합법칙", cn: "结合律 (jié hé lǜ)", jp: "結合法則 (けつごうほうそく)", groupId: "prop" },
+      { word: "distributive property", pron: "/dɪˈstrɪbjʊtɪv ˈprɒpərti/", kr: "분배법칙", cn: "分配律 (fēn pèi lǜ)", jp: "分配法則 (ぶんぱいほうそく)", groupId: "prop" },
+      { word: "simplifying strategy", pron: "/ˈsɪmplɪfaɪɪŋ ˈstrætədʒi/", kr: "단순화 전략", cn: "简化策略 (jiǎn huà cè luè)", jp: "簡略化戦略 (かんりゃくかせんりゃく)" },
+      { word: "times as much as", pron: "/taɪmz æz mʌtʃ æz/", kr: "~의 몇 배 많은 (양)", cn: "...的几倍 (... de jǐ bèi)", jp: "〜の数倍 (〜のすうばい)", groupId: "mult_times" },
+      { word: "times as many as", pron: "/taɪmz æz ˈmɛni æz/", kr: "~의 몇 배 많은 (수)", cn: "...的几个 (... de jǐ gè)", jp: "〜の何倍 (〜のなんばい)", groupId: "mult_times" },
+      { word: "dividend", pron: "/ˈdɪvɪdɛnd/", kr: "나뉠 수", cn: "被除数 (bèi chú shù)", jp: "割られる数 (わられるかず)", groupId: "div" },
+      { word: "commutative property", pron: "/kəˈmjuːtətɪv ˈprɒpərti/", kr: "교환법칙", cn: "交换律 (jiāo huàn lǜ)", jp: "交換法則 (こうかんほうそく)", groupId: "prop" },
+      { word: "order of operations", pron: "/ˈɔːrdər ɒv ˌɒpəˈreɪʃənz/", kr: "연산 순서", cn: "运算顺序 (yùn suàn shùn xù)", jp: "計算の順序 (けいさんのじゅんじょ)" },
+
+      // 3. Fractions & Decimals
+      { word: "fraction", pron: "/ˈfrækʃən/", kr: "분수", cn: "分数 (fēn shù)", jp: "分数 (ぶんすう)", groupId: "frac" },
+      { word: "numerator", pron: "/ˈnuːməreɪtər/", kr: "분자", cn: "分子 (fēn zǐ)", jp: "分子 (ぶんし)", groupId: "frac_part" },
+      { word: "denominator", pron: "/dɪˈnɒmɪneɪtər/", kr: "분모", cn: "分母 (fēn mǔ)", jp: "分母 (ぶんぼ)", groupId: "frac_part" },
+      { word: "common denominator", pron: "/ˈkɒmən dɪˈnɒmɪneɪtər/", kr: "공통 분모", cn: "公分母 (gōng fēn mǔ)", jp: "共通分母 (きょうつうぶんぼ)", groupId: "frac_part" },
+      { word: "equivalent fractions", pron: "/ɪˈkwɪvələnt ˈfrækʃənz/", kr: "동치 분수 (크기가 같은 분수)", cn: "等值分数 (děng zhí fēn shù)", jp: "等しい分数 (ひとしいぶんすう)", groupId: "frac" },
+      { word: "unit fraction", pron: "/ˈjuːnɪt ˈfrækʃən/", kr: "단위 분수", cn: "单位分数 (dān wèi fēn shù)", jp: "単位分数 (たんいぶんすう)", groupId: "frac" },
+      { word: "non-unit fraction", pron: "/nɒn ˈjuːnɪt ˈfrækʃən/", kr: "비단위 분수", cn: "非单位分数 (fēi dān wèi fēn shù)", jp: "非単位分数 (ひたんいぶんすう)", groupId: "frac" },
+      { word: "fractional unit", pron: "/ˈfrækʃənl ˈjuːnɪt/", kr: "분수 단위", cn: "分数单位 (fēn shù dān wèi)", jp: "分数単位 (ぶんすうたんい)", groupId: "frac" },
+      { word: "fraction greater than 1", pron: "/ˈfrækʃən ˈɡreɪtər ðæn wʌn/", kr: "가분수 (1보다 큰 분수)", cn: "假分数 (jiǎ fēn shù)", jp: "仮分数 (かぶんすう)", groupId: "frac_type" },
+      { word: "mixed number", pron: "/mɪkst ˈnʌmbər/", kr: "대분수", cn: "带分数 (dài fēn shù)", jp: "帯分数 (たいぶんすう)", groupId: "frac_type" },
+      { word: "whole", pron: "/hoʊl/", kr: "전체, 자연수", cn: "整体 (zhěng tǐ)", jp: "全体 (ぜんたい)" },
+      { word: "benchmark", pron: "/ˈbɛntʃmɑːrk/", kr: "기준점", cn: "基准 (jī zhǔn)", jp: "基準 (きじゅん)" },
+      { word: "decimal number", pron: "/ˈdɛsɪməl ˈnʌmbər/", kr: "소수 (10진수)", cn: "小数 (xiǎo shù)", jp: "小数 (しょうすう)", groupId: "dec" },
+      { word: "decimal fraction", pron: "/ˈdɛsɪməl ˈfrækʃən/", kr: "소수 분수 (분모가 10, 100등)", cn: "十进分数 (shí jìn fēn shù)", jp: "十進分数 (じっしんぶんすう)", groupId: "dec" },
+      { word: "decimal point", pron: "/ˈdɛsɪməl pɔɪnt/", kr: "소수점", cn: "小数点 (xiǎo shù diǎn)", jp: "小数点 (しょうすうてん)", groupId: "dec" },
+      { word: "decimal expanded form", pron: "/ˈdɛsɪməl ɪkˈspændɪd fɔːrm/", kr: "소수 전개형", cn: "小数展开形式 (xiǎo shù zhǎn kāi xíng shì)", jp: "小数展開形 (しょうすうてんかいけい)", groupId: "form" },
+      { word: "fraction expanded form", pron: "/ˈfrækʃən ɪkˈspændɪd fɔːrm/", kr: "분수 전개형", cn: "分数展开形式 (fēn shù zhǎn kāi xíng shì)", jp: "分数展開形 (ぶんすうてんかいけい)", groupId: "form" },
+      { word: "tenth", pron: "/tɛnθ/", kr: "10분의 1 (소수 첫째 자리)", cn: "十分之一 (shí fēn zhī yī)", jp: "10分の1 (じゅうぶんのいち)", groupId: "dec_place" },
+      { word: "hundredth", pron: "/ˈhʌndrədθ/", kr: "100분의 1 (소수 둘째 자리)", cn: "百分之一 (bǎi fēn zhī yī)", jp: "100分の1 (ひゃくぶんのいち)", groupId: "dec_place" },
+      { word: "unit interval", pron: "/ˈjuːnɪt ˈɪntərvəl/", kr: "단위 구간", cn: "单位区间 (dān wèi qū jiān)", jp: "単位区間 (たんいくかん)" },
+      { word: "thousandth", pron: "/ˈθaʊzəndθ/", kr: "1000분의 1 (소수 셋째 자리)", cn: "千分之一 (qiān fēn zhī yī)", jp: "1000分の1 (せんぶんのいち)", groupId: "dec_place" },
+
+      // 4. Measurement & Data
+      { word: "measurement", pron: "/ˈmɛʒərmənt/", kr: "측정", cn: "测量 (cè liáng)", jp: "測定 (そくてい)" },
+      { word: "length", pron: "/lɛŋθ/", kr: "길이", cn: "长度 (cháng dù)", jp: "長さ (ながさ)", groupId: "meas1" },
+      { word: "distance", pron: "/ˈdɪstəns/", kr: "거리", cn: "距离 (jù lí)", jp: "距離 (きょり)", groupId: "meas1" },
+      { word: "mass", pron: "/mæs/", kr: "질량", cn: "质量 (zhì liàng)", jp: "質量 (しつりょう)", groupId: "meas2" },
+      { word: "weight", pron: "/weɪt/", kr: "무게", cn: "重量 (zhòng liàng)", jp: "重さ (おもさ)", groupId: "meas2" },
+      { word: "capacity", pron: "/kəˈpæsɪti/", kr: "용량, 들이", cn: "容量 (róng liàng)", jp: "容量 (ようりょう)", groupId: "meas3" },
+      { word: "convert", pron: "/kənˈvɜːrt/", kr: "변환하다", cn: "转换 (zhuǎn huàn)", jp: "変換する (へんかんする)" },
+      { word: "equivalent", pron: "/ɪˈkwɪvələnt/", kr: "동등한 (값이 같은)", cn: "相等的 (xiāng děng de)", jp: "等価の (とうかの)" },
+      { word: "mixed units", pron: "/mɪkst ˈjuːnɪts/", kr: "혼합 단위", cn: "混合单位 (hùn hé dān wèi)", jp: "混合単位 (こんごうたんい)" },
+      { word: "kilometer", pron: "/kɪˈlɒmɪtər/", kr: "킬로미터", cn: "千米 (qiān mǐ)", jp: "キロメートル (きろめーとる)", groupId: "len" },
+      { word: "meter", pron: "/ˈmiːtər/", kr: "미터", cn: "米 (mǐ)", jp: "メートル (めーとる)", groupId: "len" },
+      { word: "centimeter", pron: "/ˈsɛntɪˌmiːtər/", kr: "센티미터", cn: "厘米 (lí mǐ)", jp: "センチメートル (せんちめーとる)", groupId: "len" },
+      { word: "millimeter", pron: "/ˈmɪlɪˌmiːtər/", kr: "밀리미터", cn: "毫米 (háo mǐ)", jp: "ミリメートル (みりめーとる)", groupId: "len" },
+      { word: "kilogram", pron: "/ˈkɪləˌɡræm/", kr: "킬로그램", cn: "千克 (qiān kè)", jp: "キログラム (きろぐらむ)", groupId: "wei" },
+      { word: "gram", pron: "/ɡræm/", kr: "그램", cn: "克 (kè)", jp: "グラム (ぐらむ)", groupId: "wei" },
+      { word: "liter", pron: "/ˈliːtər/", kr: "리터", cn: "升 (shēng)", jp: "リットル (りっとる)", groupId: "vol" },
+      { word: "milliliter", pron: "/ˈmɪlɪˌliːtər/", kr: "밀리리터", cn: "毫升 (háo shēng)", jp: "ミリリットル (みりりっとる)", groupId: "vol" },
+      { word: "table", pron: "/ˈteɪbl/", kr: "표", cn: "表格 (biǎo gé)", jp: "表 (ひょう)" }
+    ];
+
+    // Helper: Shuffle Array
+    const shuffleArray = (array) => {
+      let shuffled = [...array];
+      for (let i = shuffled.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+      }
+      return shuffled;
+    };
+
+    function App() {
+      // States
+      const [quizList, setQuizList] = useState([]);
+      const [currentIndex, setCurrentIndex] = useState(0);
+      const [incorrectList, setIncorrectList] = useState([]);
+      const [options, setOptions] = useState([]);
+      const [selectedOption, setSelectedOption] = useState(null);
+      const [hasAnswered, setHasAnswered] = useState(false);
+      const [quizState, setQuizState] = useState('start'); // start, playing, end
+      const [isReviewMode, setIsReviewMode] = useState(false);
+
+      // Initialize Game
+      const startNewGame = () => {
+        setQuizList(shuffleArray(rawVocabData));
+        setCurrentIndex(0);
+        setIncorrectList([]);
+        setQuizState('playing');
+        setIsReviewMode(false);
+      };
+
+      // Start Review Round with missed words
+      const startReview = () => {
+        setQuizList(shuffleArray([...incorrectList]));
+        setCurrentIndex(0);
+        setIncorrectList([]);
+        setQuizState('playing');
+        setIsReviewMode(true);
+      };
+
+      // Generate Options for the current question
+      useEffect(() => {
+        if (quizState === 'playing' && quizList.length > 0) {
+          const currentWord = quizList[currentIndex];
+          
+          // Smart Filtering: Prevent options with the same groupId
+          let wrongOptions = [];
+          let usedGroupIds = new Set();
+          if (currentWord.groupId) usedGroupIds.add(currentWord.groupId);
+          // Prevent exact same Korean meaning from appearing twice
+          let usedKr = new Set([currentWord.kr]);
+
+          let availableWrong = shuffleArray(rawVocabData.filter(v => v.word !== currentWord.word));
+
+          for (let opt of availableWrong) {
+            let conflict = false;
+            if (opt.groupId && usedGroupIds.has(opt.groupId)) conflict = true;
+            if (usedKr.has(opt.kr)) conflict = true;
+
+            if (!conflict) {
+              wrongOptions.push(opt);
+              if (opt.groupId) usedGroupIds.add(opt.groupId);
+              usedKr.add(opt.kr);
+            }
+            if (wrongOptions.length === 3) break;
+          }
+
+          let currentOptions = shuffleArray([currentWord, ...wrongOptions]);
+          setOptions(currentOptions);
+          setSelectedOption(null);
+          setHasAnswered(false);
+        }
+      }, [currentIndex, quizList, quizState]);
+
+      // Handle Answer Selection
+      const handleSelect = (opt) => {
+        if (hasAnswered) return;
+        
+        setSelectedOption(opt);
+        setHasAnswered(true);
+
+        const isCorrect = opt.word === quizList[currentIndex].word;
+        if (!isCorrect) {
+          // Prevent duplicates in incorrect list
+          setIncorrectList(prev => {
+            if (!prev.find(w => w.word === quizList[currentIndex].word)) {
+              return [...prev, quizList[currentIndex]];
+            }
+            return prev;
+          });
+        }
+      };
+
+      // Proceed to Next Question
+      const handleNext = () => {
+        if (currentIndex < quizList.length - 1) {
+          setCurrentIndex(prev => prev + 1);
+        } else {
+          setQuizState('end');
+        }
+      };
+
+      // Text-to-Speech
+      const playTTS = () => {
+        if ('speechSynthesis' in window) {
+          // Clean the word for better TTS (remove parentheses if any exist)
+          const cleanWord = quizList[currentIndex].word.replace(/\([^)]*\)/g, '').trim();
+          const utterance = new SpeechSynthesisUtterance(cleanWord);
+          utterance.lang = 'en-US';
+          utterance.rate = 0.85; 
+          window.speechSynthesis.speak(utterance);
+        } else {
+          alert("TTS is not supported in this browser.");
+        }
+      };
+
+      // Start Screen
+      if (quizState === 'start') {
+        return (
+          <div className="flex-grow flex items-center justify-center p-6">
+            <div className="bg-white p-10 rounded-3xl shadow-xl text-center max-w-lg w-full border border-slate-200">
+              <div className="text-6xl mb-6">🧮</div>
+              <h1 className="text-3xl font-extrabold text-slate-800 mb-4">Math Master Quiz</h1>
+              <p className="text-slate-600 mb-8 leading-relaxed font-medium">
+                Test your Math Vocabulary!<br/>
+                Listen to the word and choose the correct meaning.
+              </p>
+              <button 
+                onClick={startNewGame}
+                className="w-full py-5 bg-blue-600 text-white font-bold text-xl rounded-2xl hover:bg-blue-700 transition shadow-md"
+              >
+                Start Quiz ({rawVocabData.length} Words)
+              </button>
+            </div>
+          </div>
+        );
+      }
+
+      // End Screen
+      if (quizState === 'end') {
+        const perfectScore = incorrectList.length === 0;
+        return (
+          <div className="flex-grow flex items-center justify-center p-6">
+            <div className="bg-white p-10 rounded-3xl shadow-xl text-center max-w-lg w-full border border-slate-200">
+              <div className="text-6xl mb-6">{perfectScore ? '🏆' : '📝'}</div>
+              <h2 className="text-3xl font-extrabold text-slate-800 mb-4">
+                {perfectScore ? "Perfect Mastery!" : "Round Complete!"}
+              </h2>
+              
+              {!perfectScore ? (
+                <>
+                  <p className="text-slate-600 mb-2 font-medium text-lg">
+                    You missed <span className="text-red-600 font-bold">{incorrectList.length}</span> words.
+                  </p>
+                  <p className="text-slate-500 mb-8 text-sm">
+                    Don't worry! Let's focus on these words until you know them perfectly.
+                  </p>
+                  <button 
+                    onClick={startReview}
+                    className="w-full py-5 bg-orange-500 text-white font-bold text-xl rounded-2xl hover:bg-orange-600 transition shadow-md flex items-center justify-center gap-2"
+                  >
+                    Review Missed Words ➔
+                  </button>
+                </>
+              ) : (
+                <>
+                  <p className="text-slate-600 mb-8 font-medium text-lg">
+                    Excellent work! You have successfully mastered all the mathematical vocabulary words.
+                  </p>
+                  <button 
+                    onClick={startNewGame}
+                    className="w-full py-5 bg-blue-600 text-white font-bold text-xl rounded-2xl hover:bg-blue-700 transition shadow-md"
+                  >
+                    Play Again
+                  </button>
+                </>
+              )}
+            </div>
+          </div>
+        );
+      }
+
+      // Playing Screen
+      const currentWord = quizList[currentIndex];
+
+      return (
+        <div className="flex-grow flex flex-col items-center py-12 px-4">
+          <div className="w-full max-w-4xl">
+            
+            {/* Header / Progress */}
+            <div className="flex justify-between items-center mb-6 px-2">
+              <div className="flex flex-col">
+                <span className="text-sm font-bold text-slate-400 uppercase tracking-widest">
+                  {isReviewMode ? 'Review Mode' : 'Quiz Mode'}
+                </span>
+                <span className="text-xl font-extrabold text-slate-700">
+                  Question {currentIndex + 1} <span className="text-slate-400 text-base font-medium">/ {quizList.length}</span>
+                </span>
+              </div>
+              
+              {/* Progress Bar */}
+              <div className="w-32 sm:w-48 h-3 bg-slate-200 rounded-full overflow-hidden">
+                <div 
+                  className={`h-full transition-all duration-300 ${isReviewMode ? 'bg-orange-400' : 'bg-blue-500'}`}
+                  style={{ width: `${((currentIndex + 1) / quizList.length) * 100}%` }}
+                ></div>
+              </div>
+            </div>
+
+            {/* Question Card */}
+            <div className="bg-white rounded-3xl shadow-sm border border-slate-200 p-8 sm:p-12 text-center mb-8 relative flex flex-col items-center justify-center min-h-[220px]">
+              <button 
+                onClick={playTTS}
+                className="absolute top-6 right-6 p-4 bg-slate-50 text-blue-600 rounded-full hover:bg-blue-100 hover:text-blue-700 transition shadow-sm border border-slate-200"
+                title="Listen to pronunciation"
+              >
+                <VolumeIcon />
+              </button>
+              
+              <h2 className="text-5xl sm:text-6xl md:text-7xl font-black text-slate-800 mb-4 tracking-tight capitalize">
+                {currentWord.word}
+              </h2>
+              <p className="text-2xl sm:text-3xl text-slate-400 font-serif italic">
+                {currentWord.pron}
+              </p>
+            </div>
+
+            {/* Options Grid */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 mb-8">
+              {options.map((opt, idx) => {
+                const isCorrectAnswer = opt.word === currentWord.word;
+                const isSelected = selectedOption === opt;
+                
+                let btnStyle = "bg-white border-2 border-slate-200 hover:border-blue-400 hover:bg-blue-50";
+                let statusIcon = null;
+
+                if (hasAnswered) {
+                  if (isCorrectAnswer) {
+                    btnStyle = "bg-green-50 border-2 border-green-500 shadow-md ring-2 ring-green-200 ring-offset-2";
+                    statusIcon = <CheckIcon />;
+                  } else if (isSelected && !isCorrectAnswer) {
+                    btnStyle = "bg-red-50 border-2 border-red-400 opacity-80";
+                    statusIcon = <XIcon />;
+                  } else {
+                    btnStyle = "bg-slate-50 border-2 border-slate-200 opacity-50";
+                  }
+                }
+
+                // Make all 3 languages equal in size and prominence
+                return (
+                  <button 
+                    key={idx}
+                    disabled={hasAnswered}
+                    onClick={() => handleSelect(opt)}
+                    className={`relative p-6 sm:p-8 rounded-2xl transition-all duration-200 flex flex-col gap-3 text-center ${btnStyle} ${!hasAnswered ? 'active:scale-[0.98]' : 'cursor-default'}`}
+                  >
+                    {/* Status Icon */}
+                    {statusIcon && (
+                      <div className="absolute top-4 left-4 bg-white rounded-full p-1.5 shadow-sm border border-slate-100">
+                        {statusIcon}
+                      </div>
+                    )}
+
+                    {/* Uniform Text Sizing for all 3 Languages */}
+                    <div className={`w-full flex flex-col items-center justify-center gap-2 ${hasAnswered && isCorrectAnswer ? 'text-green-800' : hasAnswered && isSelected && !isCorrectAnswer ? 'text-red-800' : 'text-slate-700'}`}>
+                      <span className="text-lg sm:text-xl font-bold w-full break-words">
+                        <span className="text-blue-500 text-sm font-black mr-2 opacity-60">KR</span> 
+                        {opt.kr}
+                      </span>
+                      <span className="text-lg sm:text-xl font-bold w-full break-words">
+                        <span className="text-red-500 text-sm font-black mr-2 opacity-60">CN</span> 
+                        {opt.cn}
+                      </span>
+                      <span className="text-lg sm:text-xl font-bold w-full break-words">
+                        <span className="text-emerald-500 text-sm font-black mr-2 opacity-60">JP</span> 
+                        {opt.jp}
+                      </span>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Action Area */}
+            <div className="flex justify-center h-20">
+              {hasAnswered && (
+                <button 
+                  onClick={handleNext}
+                  className="px-12 py-4 bg-slate-800 text-white font-extrabold text-xl rounded-2xl hover:bg-slate-900 transition shadow-xl flex items-center gap-3 animate-[pulse_2s_infinite]"
+                >
+                  {currentIndex < quizList.length - 1 ? 'Next Question ➔' : 'Finish Round ➔'}
+                </button>
+              )}
+            </div>
+
+          </div>
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+
+</body>
+</html>
