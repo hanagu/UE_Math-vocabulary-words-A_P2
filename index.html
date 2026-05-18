@@ -17,15 +17,40 @@
 </head>
 <body class="bg-slate-100 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
 
-  <div id="root" class="flex-grow flex flex-col"></div>
-
-  <!-- Universal CSS Watermark -->
-  <div style="position: fixed; top: 16px; right: 20px; color: rgba(251, 146, 60, 0.5); font-weight: 800; font-size: 1.1rem; text-align: right; line-height: 1.3; letter-spacing: 0.05em; pointer-events: none; user-select: none; z-index: 9999;">
-    ELL Class<br>with Ms. Hana
+  <!-- Smart Copyright & Contact Badge (Hover to expand) -->
+  <div class="fixed top-4 right-4 z-[9999] group flex flex-col items-end font-sans">
+    <!-- Collapsed Badge -->
+    <div class="bg-orange-500 text-white font-bold text-sm sm:text-base px-4 py-2 rounded-full shadow-md cursor-help opacity-90 group-hover:opacity-100 transition-opacity flex items-center gap-2">
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg>
+      © Ms. Hana
+    </div>
+    
+    <!-- Expanded Info Box -->
+    <div class="mt-2 w-72 sm:w-80 bg-white rounded-2xl shadow-2xl border border-slate-200 p-5 text-sm text-slate-600 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 transform scale-95 group-hover:scale-100 origin-top-right">
+      <h3 class="font-black text-slate-800 text-base mb-2 border-b border-slate-100 pb-2">© Hana (Hyuna) Gu</h3>
+      <ul class="space-y-2 mb-4 text-xs sm:text-sm">
+        <li class="flex items-start gap-2">
+          <span class="text-green-500 font-bold">✓</span>
+          <span>Free for <b>student self-study</b> and practice.</span>
+        </li>
+        <li class="flex items-start gap-2">
+          <span class="text-red-500 font-bold">✗</span>
+          <span><b>Classroom use by other educators</b> requires explicit permission.</span>
+        </li>
+      </ul>
+      <div class="pt-3 border-t border-slate-100 text-xs sm:text-sm bg-slate-50 p-3 rounded-lg">
+        <p class="font-bold text-slate-700 mb-1">Need more levels or topics?</p>
+        <p>Contact for full access & licensing:<br>
+          <a href="mailto:hanagu.teaching@gmail.com" class="text-blue-600 font-bold hover:underline break-all">hanagu.teaching@gmail.com</a>
+        </p>
+      </div>
+    </div>
   </div>
 
+  <div id="root" class="flex-grow flex flex-col"></div>
+
   <script type="text/babel">
-    const { useState, useEffect } = React;
+    const { useState, useEffect, useRef } = React;
 
     // SVG Icons
     const VolumeIcon = () => (
@@ -49,117 +74,109 @@
       </svg>
     );
 
-    // Comprehensive Math Vocabulary Data
-    // `groupId` strictly prevents words with identical/similar meanings from appearing together as options.
+    // Comprehensive Math Vocabulary Data (Set 2: Measurement, Geometry, Models)
+    // Enriched with English Definitions for ELLs.
     const rawVocabData = [
-      // 1. Numbers & Place Value
-      { word: "equal to", pron: "/ˈiːkwəl tuː/", kr: "같다", cn: "等于 (děng yú)", jp: "等しい (ひとしい)", groupId: "compare" },
-      { word: "less than", pron: "/lɛs ðæn/", kr: "~보다 작은", cn: "小于 (xiǎo yú)", jp: "より小さい (よりちいさい)", groupId: "compare" },
-      { word: "greater than", pron: "/ˈɡreɪtər ðæn/", kr: "~보다 큰", cn: "大于 (dà yú)", jp: "より大きい (よりおおきい)", groupId: "compare" },
-      { word: "digit", pron: "/ˈdɪdʒɪt/", kr: "숫자, 자릿수", cn: "数字 (shù zì)", jp: "数字、桁 (すうじ、けた)", groupId: "num" },
-      { word: "place value", pron: "/pleɪs ˈvæljuː/", kr: "자릿값", cn: "位值 (wèi zhí)", jp: "位の値 (くらいのあたい)", groupId: "num" },
-      { word: "standard form", pron: "/ˈstændərd fɔːrm/", kr: "표준형 (일반 숫자)", cn: "标准形式 (biāo zhǔn xíng shì)", jp: "標準形 (ひょうじゅんけい)", groupId: "form" },
-      { word: "expanded form", pron: "/ɪkˈspændɪd fɔːrm/", kr: "전개형 (풀어쓴 숫자)", cn: "展开形式 (zhǎn kāi xíng shì)", jp: "展開形 (てんかいけい)", groupId: "form" },
-      { word: "word form", pron: "/wɜːrd fɔːrm/", kr: "문자형 (글로 쓴 숫자)", cn: "文字形式 (wén zì xíng shì)", jp: "文字形 (もじけい)", groupId: "form" },
-      { word: "rounding", pron: "/ˈraʊndɪŋ/", kr: "반올림", cn: "四舍五入 (sì shě wǔ rù)", jp: "四捨五入 (ししゃごにゅう)", groupId: "est" },
-      { word: "estimate", pron: "/ˈɛstɪmət/", kr: "어림잡다", cn: "估算 (gū suàn)", jp: "見積もる (みつもり)", groupId: "est" },
-      { word: "endpoint", pron: "/ˈɛndpɔɪnt/", kr: "끝점", cn: "端点 (duān diǎn)", jp: "端点 (たんてん)" },
-      { word: "halfway", pron: "/ˈhæfweɪ/", kr: "중간의", cn: "中间 (zhōng jiān)", jp: "中間 (ちゅうかん)" },
-      { word: "number line", pron: "/ˈnʌmbər laɪn/", kr: "수직선", cn: "数轴 (shù zhóu)", jp: "数直線 (すうちょくせん)" },
-      { word: "compare", pron: "/kəmˈpɛr/", kr: "비교하다", cn: "比较 (bǐ jiào)", jp: "比較する (ひかくする)", groupId: "compare" },
-      { word: "composite number", pron: "/kəmˈpɒzɪt ˈnʌmbər/", kr: "합성수", cn: "合数 (hé shù)", jp: "合成数 (ごうせいすう)", groupId: "num_type" },
-      { word: "prime number", pron: "/praɪm ˈnʌmbər/", kr: "소수 (1과 자신만 약수)", cn: "质数 (zhì shù)", jp: "素数 (そすう)", groupId: "num_type" },
-      { word: "even number", pron: "/ˈiːvən ˈnʌmbər/", kr: "짝수", cn: "偶数 (ǒu shù)", jp: "偶数 (ぐうすう)", groupId: "parity" },
-      { word: "odd number", pron: "/ɒd ˈnʌmbər/", kr: "홀수", cn: "奇数 (jī shù)", jp: "奇数 (きすう)", groupId: "parity" },
-      { word: "integers", pron: "/ˈɪntɪdʒərz/", kr: "정수", cn: "整数 (zhěng shù)", jp: "整数 (せいすう)", groupId: "sign" },
-      { word: "negative numbers", pron: "/ˈnɛɡətɪv ˈnʌmbərz/", kr: "음수", cn: "负数 (fù shù)", jp: "負の数 (ふのすう)", groupId: "sign" },
+      // Measurement & Data
+      { word: "line plot", pron: "/laɪn plɒt/", def: "A diagram showing data as marks above a number line", kr: "점 도표 (선 그래프)", cn: "线图 / 点图 (xiàn tú)", jp: "ドットプロット / 線グラフ", groupId: "graph_plot" },
+      { word: "bar graph", pron: "/bɑːr ɡræf/", def: "A graph using rectangular bars to compare data", kr: "막대그래프", cn: "条形图 (tiáo xíng tú)", jp: "棒グラフ (ぼうぐらふ)", groupId: "graph_type" },
+      { word: "pie chart / circle graph", pron: "/paɪ tʃɑːrt/", def: "A circular chart divided into slices to show parts of a whole", kr: "원그래프", cn: "饼图 (bǐng tú)", jp: "円グラフ (えんぐらふ)", groupId: "graph_type" },
+      { word: "line graph", pron: "/laɪn ɡræf/", def: "A graph using lines to show how data changes over time", kr: "꺾은선그래프", cn: "折线图 (zhé xiàn tú)", jp: "折れ線グラフ (おれせんぐらふ)", groupId: "graph_type" },
+      { word: "customary system of measurement", pron: "/ˈkʌstəməri ˈsɪstəm/", def: "The traditional measurement system used in the USA (inches, pounds, etc.)", kr: "야드파운드법 (미국 단위계)", cn: "美制计量单位 (měi zhì dān wèi)", jp: "ヤード・ポンド法 (やーどぽんどほう)", groupId: "sys" },
+      { word: "metric system of measurement", pron: "/ˈmɛtrɪk ˈsɪstəm/", def: "The international decimal measurement system (meters, grams, etc.)", kr: "미터법 (국제 단위계)", cn: "公制计量单位 (gōng zhì dān wèi)", jp: "メートル法 (めーとるほう)", groupId: "sys" },
+      { word: "inch", pron: "/ɪntʃ/", def: "A small customary unit of length (1/12 of a foot)", kr: "인치 (길이 단위)", cn: "英寸 (yīng cùn)", jp: "インチ", groupId: "len" },
+      { word: "foot", pron: "/fʊt/", def: "A customary unit of length equal to 12 inches", kr: "피트 (길이 단위)", cn: "英尺 (yīng chǐ)", jp: "フィート", groupId: "len" },
+      { word: "yard", pron: "/jɑːrd/", def: "A customary unit of length equal to 3 feet", kr: "야드 (길이 단위)", cn: "码 (mǎ)", jp: "ヤード", groupId: "len" },
+      { word: "mile", pron: "/maɪl/", def: "A customary unit for long distances (5,280 feet)", kr: "마일 (길이 단위)", cn: "英里 (yīng lǐ)", jp: "マイル", groupId: "len" },
+      { word: "millimeter", pron: "/ˈmɪlɪˌmiːtər/", def: "A very tiny metric unit of length (1/10 of a centimeter)", kr: "밀리미터", cn: "毫米 (háo mǐ)", jp: "ミリメートル", groupId: "len" },
+      { word: "ounce", pron: "/aʊns/", def: "A small customary unit of weight (1/16 of a pound)", kr: "온스 (무게 단위)", cn: "盎司 (àng sī)", jp: "オンス", groupId: "wt" },
+      { word: "pound", pron: "/paʊnd/", def: "A customary unit of weight equal to 16 ounces", kr: "파운드 (무게 단위)", cn: "磅 (bàng)", jp: "ポンド", groupId: "wt" },
+      { word: "cup", pron: "/kʌp/", def: "A customary unit of liquid volume equal to 8 fluid ounces", kr: "컵 (용량 단위)", cn: "杯 (bēi)", jp: "カップ", groupId: "vol" },
+      { word: "pint", pron: "/paɪnt/", def: "A customary unit of liquid volume equal to 2 cups", kr: "파인트 (용량 단위)", cn: "品脱 (pǐn tuō)", jp: "パイント", groupId: "vol" },
+      { word: "quart", pron: "/kwɔːrt/", def: "A customary unit of liquid volume equal to 2 pints", kr: "쿼트 (용량 단위)", cn: "夸脱 (kuā tuō)", jp: "クォート", groupId: "vol" },
+      { word: "gallon", pron: "/ˈɡælən/", def: "A large customary unit of liquid volume equal to 4 quarts", kr: "갤런 (용량 단위)", cn: "加仑 (jiā lún)", jp: "ガロン", groupId: "vol" },
+      { word: "hour", pron: "/ˈaʊər/", def: "A unit of time equal to 60 minutes", kr: "시간", cn: "小时 (xiǎo shí)", jp: "時間 (じかん)", groupId: "time" },
+      { word: "minute", pron: "/ˈmɪnɪt/", def: "A unit of time equal to 60 seconds", kr: "분", cn: "分钟 (fēn zhōng)", jp: "分 (ふん)", groupId: "time" },
+      { word: "second", pron: "/ˈsɛkənd/", def: "A basic unit of time (1/60 of a minute)", kr: "초", cn: "秒 (miǎo)", jp: "秒 (びょう)", groupId: "time" },
+      { word: "interval", pron: "/ˈɪntərvəl/", def: "The amount of time or space between two points", kr: "간격, 구간", cn: "间隔 (jiān gé)", jp: "間隔 (かんかく)" },
+      { word: "mean / average", pron: "/miːn/", def: "The value found by dividing the sum of a set of numbers by their count", kr: "평균", cn: "平均数 (píng jūn shù)", jp: "平均 (へいきん)" },
+      { word: "median", pron: "/ˈmiːdiən/", def: "The middle number in a sorted list of numbers", kr: "중앙값", cn: "中位数 (zhōng wèi shù)", jp: "中央値 (ちゅうおうあたい)" },
+      { word: "mode", pron: "/moʊd/", def: "The number that appears most frequently in a data set", kr: "최빈값", cn: "众数 (zhòng shù)", jp: "最頻値 (さいひんち)" },
+      { word: "range", pron: "/reɪndʒ/", def: "The difference between the highest and lowest values in a data set", kr: "범위", cn: "范围 (fàn wéi)", jp: "範囲 (はんい)" },
 
-      // 2. Operations & Algebraic Thinking
-      { word: "addend", pron: "/ˈædɛnd/", kr: "더해지는 수", cn: "加数 (jiā shù)", jp: "加数 (かすう)", groupId: "add" },
-      { word: "sum", pron: "/sʌm/", kr: "합계, 덧셈 결과", cn: "和 (hé)", jp: "和 (わ)", groupId: "add" },
-      { word: "difference", pron: "/ˈdɪfərəns/", kr: "차이, 뺄셈 결과", cn: "差 (chā)", jp: "差 (さ)", groupId: "sub" },
-      { word: "multiply", pron: "/ˈmʌltɪplaɪ/", kr: "곱하다", cn: "乘 (chéng)", jp: "掛ける (かける)", groupId: "mult" },
-      { word: "multiplication", pron: "/ˌmʌltɪplɪˈkeɪʃən/", kr: "곱셈", cn: "乘法 (chéng fǎ)", jp: "掛け算 (かけざん)", groupId: "mult" },
-      { word: "product", pron: "/ˈprɒdʌkt/", kr: "곱, 곱셈 결과", cn: "积 (jī)", jp: "積 (せき)", groupId: "mult" },
-      { word: "factors", pron: "/ˈfæktərz/", kr: "인수, 약수", cn: "因数 (yīn shù)", jp: "因数 (いんすう)", groupId: "fac_mul" },
-      { word: "multiple", pron: "/ˈmʌltɪpl/", kr: "배수", cn: "倍数 (bèi shù)", jp: "倍数 (ばいすう)", groupId: "fac_mul" },
-      { word: "divide", pron: "/dɪˈvaɪd/", kr: "나누다", cn: "除 (chú)", jp: "割る (わる)", groupId: "div" },
-      { word: "division", pron: "/dɪˈvɪʒən/", kr: "나눗셈", cn: "除法 (chú fǎ)", jp: "割り算 (わりざん)", groupId: "div" },
-      { word: "divisor", pron: "/dɪˈvaɪzər/", kr: "나누는 수", cn: "除数 (chú shù)", jp: "除数 (じょすう)", groupId: "div" },
-      { word: "quotient", pron: "/ˈkwoʊʃənt/", kr: "몫, 나눗셈 결과", cn: "商 (shāng)", jp: "商 (しょう)", groupId: "div" },
-      { word: "remainder", pron: "/rɪˈmeɪndər/", kr: "나머지", cn: "余数 (yú shù)", jp: "余り (あまり)" },
-      { word: "divisible", pron: "/dɪˈvɪzəbl/", kr: "나누어 떨어지는", cn: "可整除的 (kě zhěng chú de)", jp: "割り切れる (わりきれる)", groupId: "div" },
-      { word: "equation", pron: "/ɪˈkweɪʒən/", kr: "방정식 (등호가 있는 식)", cn: "等式 (děng shì)", jp: "方程式 (ほうていしき)", groupId: "exp" },
-      { word: "expression", pron: "/ɪkˈsprɛʃən/", kr: "수식 (등호가 없는 식)", cn: "表达式 (biǎo dá shì)", jp: "式 (しき)", groupId: "exp" },
-      { word: "formula", pron: "/ˈfɔːrmjʊlə/", kr: "공식", cn: "公式 (gōng shì)", jp: "公式 (こうしき)", groupId: "exp" },
-      { word: "algorithm", pron: "/ˈælɡərɪðəm/", kr: "알고리즘, 계산법", cn: "算法 (suàn fǎ)", jp: "アルゴリズム (あるごりずむ)" },
-      { word: "long division", pron: "/lɒŋ dɪˈvɪʒən/", kr: "세로 나눗셈", cn: "长除法 (cháng chú fǎ)", jp: "筆算の割り算 (ひっさんのわりざん)", groupId: "div" },
-      { word: "partial product", pron: "/ˈpɑːrʃəl ˈprɒdʌkt/", kr: "부분곱", cn: "部分积 (bù fén jī)", jp: "部分積 (ぶぶんせき)", groupId: "mult" },
-      { word: "number sentence", pron: "/ˈnʌmbər ˈsɛntəns/", kr: "수식 문장", cn: "数学句子 (shù xué jù zi)", jp: "数式 (すうしき)", groupId: "exp" },
-      { word: "bundling", pron: "/ˈbʌndlɪŋ/", kr: "묶기", cn: "捆绑 (kǔn bǎng)", jp: "束ねる (たばねる)", groupId: "group" },
-      { word: "unbundling", pron: "/ʌnˈbʌndlɪŋ/", kr: "풀기", cn: "拆解 (chāi jiě)", jp: "ばらす (ばらす)", groupId: "ungroup" },
-      { word: "making", pron: "/ˈmeɪkɪŋ/", kr: "만들기 (합치기)", cn: "组成 (zǔ chéng)", jp: "作る (つくる)", groupId: "group" },
-      { word: "breaking", pron: "/ˈbreɪkɪŋ/", kr: "쪼개기, 나누기", cn: "拆分 (chāi fēn)", jp: "分ける (わける)", groupId: "ungroup" },
-      { word: "renaming", pron: "/riːˈneɪmɪŋ/", kr: "이름 바꾸기", cn: "重命名 (zhòng mìng míng)", jp: "言い換える (いいかえる)", groupId: "regroup" },
-      { word: "changing", pron: "/ˈtʃeɪndʒɪŋ/", kr: "바꾸기", cn: "改变 (gǎi biàn)", jp: "変える (かえる)", groupId: "regroup" },
-      { word: "exchanging", pron: "/ɪksˈtʃeɪndʒɪŋ/", kr: "교환하기", cn: "交换 (jiāo huàn)", jp: "交換する (こうかんする)", groupId: "regroup" },
-      { word: "regrouping", pron: "/riːˈɡruːpɪŋ/", kr: "받아올림/받아내림", cn: "重新分组 (chóng xīn fēn zǔ)", jp: "繰り上げ・繰り下がり", groupId: "regroup" },
-      { word: "trading", pron: "/ˈtreɪdɪŋ/", kr: "교환하기 (자리값)", cn: "交换 (jiāo huàn)", jp: "交換 (こうかん)", groupId: "regroup" },
-      { word: "grouping", pron: "/ˈɡruːpɪŋ/", kr: "그룹 짓기", cn: "分组 (fēn zǔ)", jp: "グループ化 (ぐるーぷか)", groupId: "group" },
-      { word: "compose", pron: "/kəmˈpoʊz/", kr: "구성하다 (모으기)", cn: "组成 (zǔ chéng)", jp: "構成する (こうせいする)", groupId: "group" },
-      { word: "decompose", pron: "/ˌdiːkəmˈpoʊz/", kr: "분해하다 (가르기)", cn: "分解 (fēn jiě)", jp: "分解する (ぶんかいする)", groupId: "ungroup" },
-      { word: "distribute", pron: "/dɪˈstrɪbjuːt/", kr: "분배하다", cn: "分配 (fēn pèi)", jp: "分配する (ぶんぱいする)" },
-      { word: "associative property", pron: "/əˈsoʊʃiətɪv ˈprɒpərti/", kr: "결합법칙", cn: "结合律 (jié hé lǜ)", jp: "結合法則 (けつごうほうそく)", groupId: "prop" },
-      { word: "distributive property", pron: "/dɪˈstrɪbjʊtɪv ˈprɒpərti/", kr: "분배법칙", cn: "分配律 (fēn pèi lǜ)", jp: "分配法則 (ぶんぱいほうそく)", groupId: "prop" },
-      { word: "simplifying strategy", pron: "/ˈsɪmplɪfaɪɪŋ ˈstrætədʒi/", kr: "단순화 전략", cn: "简化策略 (jiǎn huà cè luè)", jp: "簡略化戦略 (かんりゃくかせんりゃく)" },
-      { word: "times as much as", pron: "/taɪmz æz mʌtʃ æz/", kr: "~의 몇 배 많은 (양)", cn: "...的几倍 (... de jǐ bèi)", jp: "〜の数倍 (〜のすうばい)", groupId: "mult_times" },
-      { word: "times as many as", pron: "/taɪmz æz ˈmɛni æz/", kr: "~의 몇 배 많은 (수)", cn: "...的几个 (... de jǐ gè)", jp: "〜の何倍 (〜のなんばい)", groupId: "mult_times" },
-      { word: "dividend", pron: "/ˈdɪvɪdɛnd/", kr: "나뉠 수", cn: "被除数 (bèi chú shù)", jp: "割られる数 (わられるかず)", groupId: "div" },
-      { word: "commutative property", pron: "/kəˈmjuːtətɪv ˈprɒpərti/", kr: "교환법칙", cn: "交换律 (jiāo huàn lǜ)", jp: "交換法則 (こうかんほうそく)", groupId: "prop" },
-      { word: "order of operations", pron: "/ˈɔːrdər ɒv ˌɒpəˈreɪʃənz/", kr: "연산 순서", cn: "运算顺序 (yùn suàn shùn xù)", jp: "計算の順序 (けいさんのじゅんじょ)" },
+      // Geometry & Spatial Sense
+      { word: "figure", pron: "/ˈfɪɡjər/", def: "Any closed geometric shape or drawing", kr: "도형", cn: "图形 (tú xíng)", jp: "図形 (ずけい)", groupId: "shape" },
+      { word: "line", pron: "/laɪn/", def: "A straight path of points continuing infinitely in both directions", kr: "직선", cn: "直线 (zhí xiàn)", jp: "直線 (ちょくせん)", groupId: "line_type" },
+      { word: "line segment", pron: "/laɪn ˈsɛɡmənt/", def: "A straight portion of a line with two distinct endpoints", kr: "선분", cn: "线段 (xiàn duàn)", jp: "線分 (せんぶん)", groupId: "line_type" },
+      { word: "ray", pron: "/reɪ/", def: "A straight path starting at one point and going on forever in one direction", kr: "반직선", cn: "射线 (shè xiàn)", jp: "半直線 (はんちょくせん)", groupId: "line_type" },
+      { word: "intersecting lines", pron: "/ˌɪntərˈsɛktɪŋ laɪnz/", def: "Lines that cross each other at a shared point", kr: "교차선", cn: "相交线 (xiāng jiāo xiàn)", jp: "交差線 (こうさせん)" },
+      { word: "parallel", pron: "/ˈpærəlɛl/", def: "Straight lines that stay the same distance apart and never touch", kr: "평행한", cn: "平行 (píng xíng)", jp: "平行 (へいこう)", groupId: "line_rel" },
+      { word: "perpendicular", pron: "/ˌpɜːrpənˈdɪkjʊlər/", def: "Lines that intersect to form a perfect 90-degree angle", kr: "수직의", cn: "垂直 (chuí zhí)", jp: "垂直 (すいちょく)", groupId: "line_rel" },
+      { word: "collinear", pron: "/kəˈlɪniər/", def: "Points that lie on the exact same straight line", kr: "동일 직선 상의", cn: "共线 (gòng xiàn)", jp: "共線 (きょうせん)" },
+      { word: "angle", pron: "/ˈæŋɡəl/", def: "The space between two lines that meet at a shared point", kr: "각도, 각", cn: "角 (jiǎo)", jp: "角 (かく)", groupId: "ang_base" },
+      { word: "degree", pron: "/dɪˈɡriː/", def: "A small unit of measurement used to show the size of an angle", kr: "도 (각도/온도 단위)", cn: "度 (dù)", jp: "度 (ど)", groupId: "deg" },
+      { word: "degree measure of an angle", pron: "/dɪˈɡriː ˈmɛʒər/", def: "The size or value of an angle measured in degrees", kr: "각도의 크기", cn: "角度的度数 (jiǎo dù de dù shù)", jp: "角度の大きさ (かくどのおおきさ)", groupId: "deg" },
+      { word: "acute angle", pron: "/əˈkjuːt ˈæŋɡəl/", def: "An angle that measures less than 90 degrees", kr: "예각", cn: "锐角 (ruì jiǎo)", jp: "鋭角 (えいかく)", groupId: "ang_type" },
+      { word: "right angle", pron: "/raɪt ˈæŋɡəl/", def: "An angle that measures exactly 90 degrees", kr: "직각", cn: "直角 (zhí jiǎo)", jp: "直角 (ちょっかく)", groupId: "ang_type" },
+      { word: "obtuse angle", pron: "/əbˈtjuːs ˈæŋɡəl/", def: "An angle greater than 90 degrees but less than 180 degrees", kr: "둔각", cn: "钝角 (dùn jiǎo)", jp: "鈍角 (どんかく)", groupId: "ang_type" },
+      { word: "straight angle", pron: "/streɪt ˈæŋɡəl/", def: "An angle that measures exactly 180 degrees (a flat line)", kr: "평각", cn: "平角 (píng jiǎo)", jp: "平角 (へいかく)", groupId: "ang_type" },
+      { word: "adjacent angle", pron: "/əˈdʒeɪsənt ˈæŋɡəl/", def: "Two angles that are side-by-side and share a common border", kr: "인접각", cn: "相邻角 (xiāng lín jiǎo)", jp: "隣接角 (りんせつかく)" },
+      { word: "complementary angles", pron: "/ˌkɒmplɪˈmɛntəri ˈæŋɡəlz/", def: "A pair of angles whose sum is exactly 90 degrees", kr: "여각 (합이 90도)", cn: "互余角 (hù yú jiǎo)", jp: "余角 (よかく)", groupId: "ang_pair" },
+      { word: "supplementary angles", pron: "/ˌsʌplɪˈmɛntəri ˈæŋɡəlz/", def: "Two angles whose sum equals exactly 180 degrees", kr: "보각 (합이 180도)", cn: "互补角 (hù bǔ jiǎo)", jp: "補角 (ほかく)", groupId: "ang_pair" },
+      { word: "vertical angles", pron: "/ˈvɜːrtɪkəl ˈæŋɡəlz/", def: "Opposite angles formed by the intersection of two lines", kr: "맞꼭지각", cn: "对顶角 (duì dǐng jiǎo)", jp: "対頂角 (たいちょうかく)", groupId: "ang_pair" },
+      { word: "interior of an angle", pron: "/ɪnˈtɪəriər ɒv ən ˈæŋɡəl/", def: "The space trapped inside the boundary lines of an angle", kr: "각의 내부", cn: "角的内部 (jiǎo de nèi bù)", jp: "角の内部 (かくのないぶ)" },
+      { word: "triangle", pron: "/ˈtraɪæŋɡəl/", def: "A polygon with exactly three sides and three angles", kr: "삼각형", cn: "三角形 (sān jiǎo xíng)", jp: "三角形 (さんかくけい)", groupId: "tri" },
+      { word: "acute triangle", pron: "/əˈkjuːt ˈtraɪæŋɡəl/", def: "A triangle where all three angles are less than 90 degrees", kr: "예각 삼각형", cn: "锐角三角形 (ruì jiǎo sān jiǎo xíng)", jp: "鋭角三角形 (えいかくさんかくけい)", groupId: "tri_type" },
+      { word: "right triangle", pron: "/raɪt ˈtraɪæŋɡəl/", def: "A triangle that contains one exactly 90-degree angle", kr: "직각 삼각형", cn: "直角三角形 (zhí jiǎo sān jiǎo xíng)", jp: "直角三角形 (ちょっかくさんかくけい)", groupId: "tri_type" },
+      { word: "obtuse triangle", pron: "/əbˈtjuːs ˈtraɪæŋɡəl/", def: "A triangle that contains one angle greater than 90 degrees", kr: "둔각 삼각형", cn: "钝角三角形 (dùn jiǎo sān jiǎo xíng)", jp: "鈍角三角形 (どんかくさんかくけい)", groupId: "tri_type" },
+      { word: "equilateral triangle", pron: "/ˌiːkwɪˈlætərəl ˈtraɪæŋɡəl/", def: "A triangle with three sides of the exact same length", kr: "정삼각형", cn: "等边三角形 (děng biān sān jiǎo xíng)", jp: "正三角形 (せいさんかくけい)", groupId: "tri_side" },
+      { word: "isosceles triangle", pron: "/aɪˈsɒsɪliːz ˈtraɪæŋɡəl/", def: "A triangle that has at least two sides of equal length", kr: "이등변 삼각형", cn: "等腰三角形 (děng yāo sān jiǎo xíng)", jp: "二等辺三角形 (にとうへんさんかくけい)", groupId: "tri_side" },
+      { word: "scalene triangle", pron: "/ˈskeɪliːn ˈtraɪæŋɡəl/", def: "A triangle where all three sides have different lengths", kr: "부등변 삼각형", cn: "不等边三角形 (bù děng biān sān jiǎo xíng)", jp: "不等辺三角形 (ふとうへんさんかくけい)", groupId: "tri_side" },
+      { word: "polygon", pron: "/ˈpɒlɪɡɒn/", def: "A closed 2D shape with three or more straight sides", kr: "다각형", cn: "多边形 (duō biān xíng)", jp: "多角形 (たかくけい)" },
+      { word: "quadrilateral", pron: "/ˌkwɒdrɪˈlætərəl/", def: "A closed flat shape with exactly four straight sides", kr: "사각형", cn: "四边形 (sì biān xíng)", jp: "四角形 (しかくけい)", groupId: "quad" },
+      { word: "parallelogram", pron: "/ˌpærəˈlɛləɡræm/", def: "A quadrilateral with two pairs of parallel opposite sides", kr: "평행사변형", cn: "平行四边形 (píng xíng sì biān xíng)", jp: "平行四辺形 (へいこうしへんけい)", groupId: "quad_type" },
+      { word: "rectangle", pron: "/ˈrɛktæŋɡəl/", def: "A quadrilateral with four right angles", kr: "직사각형", cn: "矩形 (jù xíng)", jp: "長方形 (ちょうほうけい)", groupId: "quad_type" },
+      { word: "square", pron: "/skwɛər/", def: "A quadrilateral with four equal sides and four right angles", kr: "정사각형", cn: "正方形 (zhèng fāng xíng)", jp: "正方形 (せいほうけい)", groupId: "quad_type" },
+      { word: "rhombus", pron: "/ˈrɒmbəs/", def: "A flat shape with four straight equal sides", kr: "마름모", cn: "菱形 (líng xíng)", jp: "ひし形 (ひしがた)", groupId: "quad_type" },
+      { word: "trapezoid", pron: "/ˈtræpɪzɔɪd/", def: "A quadrilateral with only one pair of parallel sides", kr: "사다리꼴", cn: "梯形 (tī xíng)", jp: "台形 (だいてい)", groupId: "quad_type" },
+      { word: "diagonal", pron: "/daɪˈæɡənl/", def: "A straight line connecting two non-adjacent corners of a shape", kr: "대각선", cn: "对角线 (duì jiǎo xiàn)", jp: "対角線 (たいかくせん)" },
+      { word: "line of symmetry", pron: "/laɪn ɒv ˈsɪmɪtri/", def: "An imaginary line that splits a shape into two matching mirror halves", kr: "대칭축", cn: "对称轴 (duì chèn zhóu)", jp: "対称軸 (たいしょうじく)" },
+      { word: "circle", pron: "/ˈsɜːrkəl/", def: "A perfectly round shape with no corners", kr: "원", cn: "圆 (yuán)", jp: "円 (えん)", groupId: "circ" },
+      { word: "radius", pron: "/ˈreɪdiəs/", def: "A line segment from the center of a circle to its edge", kr: "반지름", cn: "半径 (bàn jìng)", jp: "半径 (はんけい)", groupId: "circ_part" },
+      { word: "diameter", pron: "/daɪˈæmɪtər/", def: "A line segment passing through the center connecting opposite sides of a circle", kr: "지름", cn: "直径 (zhí jìng)", jp: "直径 (ちょっけい)", groupId: "circ_part" },
+      { word: "arc", pron: "/ɑːrk/", def: "A curved portion of the boundary of a circle", kr: "호", cn: "弧 (hú)", jp: "弧 (こ)", groupId: "arc" },
+      { word: "length of an arc", pron: "/lɛŋθ ɒv ən ɑːrk/", def: "The measured distance along the curved line of an arc", kr: "호의 길이", cn: "弧长 (hú cháng)", jp: "弧の長さ (このながさ)", groupId: "arc" },
+      { word: "perimeter", pron: "/pəˈrɪmɪtər/", def: "The total distance around the outside of a shape", kr: "둘레", cn: "周长 (zhōu cháng)", jp: "周長 (しゅうちょう)", groupId: "meas" },
+      { word: "area", pron: "/ˈɛəriə/", def: "The amount of flat space contained inside a 2D shape", kr: "넓이", cn: "面积 (miàn jī)", jp: "面積 (めんせき)", groupId: "meas" },
+      { word: "volume", pron: "/ˈvɒljuːm/", def: "The amount of 3D space enclosed within a container", kr: "부피, 체적", cn: "体积 (tǐ jī)", jp: "体積 (たいせき)", groupId: "meas" },
+      { word: "point", pron: "/pɔɪnt/", def: "A precise location in space represented by a tiny dot", kr: "점", cn: "点 (diǎn)", jp: "点 (てん)" },
+      { word: "vertex", pron: "/ˈvɜːrtɛks/", def: "The corner point where two or more lines meet", kr: "꼭짓점", cn: "顶点 (dǐng diǎn)", jp: "頂点 (ちょうてん)" },
+      { word: "coordinate plane", pron: "/koʊˈɔːrdɪnət pleɪn/", def: "A flat grid formed by intersecting x and y number lines", kr: "좌표 평면", cn: "坐标平面 (zuò biāo píng miàn)", jp: "座標平面 (ざひょうへいめん)", groupId: "coord" },
+      { word: "ordered pair", pron: "/ˈɔːrdərd pɛər/", def: "Two numbers (x, y) used to locate a point on a coordinate grid", kr: "순서쌍", cn: "有序对 (yǒu xù duì)", jp: "順序対 (じゅんじょつい)", groupId: "coord" },
+      { word: "origin", pron: "/ˈɒrɪdʒɪn/", def: "The starting point (0,0) on a coordinate plane", kr: "원점", cn: "原点 (yuán diǎn)", jp: "原点 (げんてん)", groupId: "coord" },
+      { word: "x-axis / y-axis", pron: "/ˈɛks ˌæksɪs/", def: "The horizontal (x) and vertical (y) lines on a coordinate grid", kr: "x축 / y축", cn: "x轴 / y轴 (x zhóu / y zhóu)", jp: "x軸 / y軸 (えっくすじく / わいじく)", groupId: "coord" },
+      { word: "3d shapes / solid figures", pron: "/ˈθriː diː ʃeɪps/", def: "Shapes that have length, width, and depth (taking up space)", kr: "3차원 입체 도형", cn: "立体图形 (lì tǐ tú xíng)", jp: "立体図形 (りったいずけい)", groupId: "3d" },
+      { word: "cube", pron: "/kjuːb/", def: "A 3D shape with six equal square faces", kr: "정육면체", cn: "立方体 (lì fāng tǐ)", jp: "立方体 (りっぽうたい)", groupId: "3d_type" },
+      { word: "sphere", pron: "/sfɪər/", def: "A perfectly round 3D solid figure (like a ball)", kr: "구", cn: "球体 (qiú tǐ)", jp: "球 (きゅう)", groupId: "3d_type" },
+      { word: "cylinder", pron: "/ˈsɪlɪndər/", def: "A 3D shape with straight sides and two circular bases", kr: "원기둥", cn: "圆柱体 (yuán zhù tǐ)", jp: "円柱 (えんちゅう)", groupId: "3d_type" },
+      { word: "cone", pron: "/koʊn/", def: "A 3D shape that tapers from a circular base to a point", kr: "원뿔", cn: "圆锥体 (yuán zhuī tǐ)", jp: "円錐 (えんすい)", groupId: "3d_type" },
+      { word: "prism", pron: "/ˈprɪzəm/", def: "A 3D shape with two identical bases and flat rectangular sides", kr: "각기둥", cn: "棱柱 (léng zhù)", jp: "角柱 (かくちゅう)", groupId: "3d_type" },
+      { word: "pyramid", pron: "/ˈpɪrəmɪd/", def: "A 3D shape with a polygon base and triangular sides meeting at a point", kr: "각뿔", cn: "金字塔 / 角锥 (jīn zì tǎ / jiǎo zhuī)", jp: "角錐 (かくすい)", groupId: "3d_type" },
+      { word: "face", pron: "/feɪs/", def: "Any flat individual surface of a 3D solid shape", kr: "면 (입체도형의 표면)", cn: "面 (miàn)", jp: "面 (めん)", groupId: "3d_part" },
+      { word: "edge", pron: "/ɛdʒ/", def: "The line where two flat faces of a 3D shape meet", kr: "모서리", cn: "边 / 棱 (biān / léng)", jp: "辺 (へん)", groupId: "3d_part" },
 
-      // 3. Fractions & Decimals
-      { word: "fraction", pron: "/ˈfrækʃən/", kr: "분수", cn: "分数 (fēn shù)", jp: "分数 (ぶんすう)", groupId: "frac" },
-      { word: "numerator", pron: "/ˈnuːməreɪtər/", kr: "분자", cn: "分子 (fēn zǐ)", jp: "分子 (ぶんし)", groupId: "frac_part" },
-      { word: "denominator", pron: "/dɪˈnɒmɪneɪtər/", kr: "분모", cn: "分母 (fēn mǔ)", jp: "分母 (ぶんぼ)", groupId: "frac_part" },
-      { word: "common denominator", pron: "/ˈkɒmən dɪˈnɒmɪneɪtər/", kr: "공통 분모", cn: "公分母 (gōng fēn mǔ)", jp: "共通分母 (きょうつうぶんぼ)", groupId: "frac_part" },
-      { word: "equivalent fractions", pron: "/ɪˈkwɪvələnt ˈfrækʃənz/", kr: "동치 분수 (크기가 같은 분수)", cn: "等值分数 (děng zhí fēn shù)", jp: "等しい分数 (ひとしいぶんすう)", groupId: "frac" },
-      { word: "unit fraction", pron: "/ˈjuːnɪt ˈfrækʃən/", kr: "단위 분수", cn: "单位分数 (dān wèi fēn shù)", jp: "単位分数 (たんいぶんすう)", groupId: "frac" },
-      { word: "non-unit fraction", pron: "/nɒn ˈjuːnɪt ˈfrækʃən/", kr: "비단위 분수", cn: "非单位分数 (fēi dān wèi fēn shù)", jp: "非単位分数 (ひたんいぶんすう)", groupId: "frac" },
-      { word: "fractional unit", pron: "/ˈfrækʃənl ˈjuːnɪt/", kr: "분수 단위", cn: "分数单位 (fēn shù dān wèi)", jp: "分数単位 (ぶんすうたんい)", groupId: "frac" },
-      { word: "fraction greater than 1", pron: "/ˈfrækʃən ˈɡreɪtər ðæn wʌn/", kr: "가분수 (1보다 큰 분수)", cn: "假分数 (jiǎ fēn shù)", jp: "仮分数 (かぶんすう)", groupId: "frac_type" },
-      { word: "mixed number", pron: "/mɪkst ˈnʌmbər/", kr: "대분수", cn: "带分数 (dài fēn shù)", jp: "帯分数 (たいぶんすう)", groupId: "frac_type" },
-      { word: "whole", pron: "/hoʊl/", kr: "전체, 자연수", cn: "整体 (zhěng tǐ)", jp: "全体 (ぜんたい)" },
-      { word: "benchmark", pron: "/ˈbɛntʃmɑːrk/", kr: "기준점", cn: "基准 (jī zhǔn)", jp: "基準 (きじゅん)" },
-      { word: "decimal number", pron: "/ˈdɛsɪməl ˈnʌmbər/", kr: "소수 (10진수)", cn: "小数 (xiǎo shù)", jp: "小数 (しょうすう)", groupId: "dec" },
-      { word: "decimal fraction", pron: "/ˈdɛsɪməl ˈfrækʃən/", kr: "소수 분수 (분모가 10, 100등)", cn: "十进分数 (shí jìn fēn shù)", jp: "十進分数 (じっしんぶんすう)", groupId: "dec" },
-      { word: "decimal point", pron: "/ˈdɛsɪməl pɔɪnt/", kr: "소수점", cn: "小数点 (xiǎo shù diǎn)", jp: "小数点 (しょうすうてん)", groupId: "dec" },
-      { word: "decimal expanded form", pron: "/ˈdɛsɪməl ɪkˈspændɪd fɔːrm/", kr: "소수 전개형", cn: "小数展开形式 (xiǎo shù zhǎn kāi xíng shì)", jp: "小数展開形 (しょうすうてんかいけい)", groupId: "form" },
-      { word: "fraction expanded form", pron: "/ˈfrækʃən ɪkˈspændɪd fɔːrm/", kr: "분수 전개형", cn: "分数展开形式 (fēn shù zhǎn kāi xíng shì)", jp: "分数展開形 (ぶんすうてんかいけい)", groupId: "form" },
-      { word: "tenth", pron: "/tɛnθ/", kr: "10분의 1 (소수 첫째 자리)", cn: "十分之一 (shí fēn zhī yī)", jp: "10分の1 (じゅうぶんのいち)", groupId: "dec_place" },
-      { word: "hundredth", pron: "/ˈhʌndrədθ/", kr: "100분의 1 (소수 둘째 자리)", cn: "百分之一 (bǎi fēn zhī yī)", jp: "100分の1 (ひゃくぶんのいち)", groupId: "dec_place" },
-      { word: "unit interval", pron: "/ˈjuːnɪt ˈɪntərvəl/", kr: "단위 구간", cn: "单位区间 (dān wèi qū jiān)", jp: "単位区間 (たんいくかん)" },
-      { word: "thousandth", pron: "/ˈθaʊzəndθ/", kr: "1000분의 1 (소수 셋째 자리)", cn: "千分之一 (qiān fēn zhī yī)", jp: "1000分の1 (せんぶんのいち)", groupId: "dec_place" },
-
-      // 4. Measurement & Data
-      { word: "measurement", pron: "/ˈmɛʒərmənt/", kr: "측정", cn: "测量 (cè liáng)", jp: "測定 (そくてい)" },
-      { word: "length", pron: "/lɛŋθ/", kr: "길이", cn: "长度 (cháng dù)", jp: "長さ (ながさ)", groupId: "meas1" },
-      { word: "distance", pron: "/ˈdɪstəns/", kr: "거리", cn: "距离 (jù lí)", jp: "距離 (きょり)", groupId: "meas1" },
-      { word: "mass", pron: "/mæs/", kr: "질량", cn: "质量 (zhì liàng)", jp: "質量 (しつりょう)", groupId: "meas2" },
-      { word: "weight", pron: "/weɪt/", kr: "무게", cn: "重量 (zhòng liàng)", jp: "重さ (おもさ)", groupId: "meas2" },
-      { word: "capacity", pron: "/kəˈpæsɪti/", kr: "용량, 들이", cn: "容量 (róng liàng)", jp: "容量 (ようりょう)", groupId: "meas3" },
-      { word: "convert", pron: "/kənˈvɜːrt/", kr: "변환하다", cn: "转换 (zhuǎn huàn)", jp: "変換する (へんかんする)" },
-      { word: "equivalent", pron: "/ɪˈkwɪvələnt/", kr: "동등한 (값이 같은)", cn: "相等的 (xiāng děng de)", jp: "等価の (とうかの)" },
-      { word: "mixed units", pron: "/mɪkst ˈjuːnɪts/", kr: "혼합 단위", cn: "混合单位 (hùn hé dān wèi)", jp: "混合単位 (こんごうたんい)" },
-      { word: "kilometer", pron: "/kɪˈlɒmɪtər/", kr: "킬로미터", cn: "千米 (qiān mǐ)", jp: "キロメートル (きろめーとる)", groupId: "len" },
-      { word: "meter", pron: "/ˈmiːtər/", kr: "미터", cn: "米 (mǐ)", jp: "メートル (めーとる)", groupId: "len" },
-      { word: "centimeter", pron: "/ˈsɛntɪˌmiːtər/", kr: "센티미터", cn: "厘米 (lí mǐ)", jp: "センチメートル (せんちめーとる)", groupId: "len" },
-      { word: "millimeter", pron: "/ˈmɪlɪˌmiːtər/", kr: "밀리미터", cn: "毫米 (háo mǐ)", jp: "ミリメートル (みりめーとる)", groupId: "len" },
-      { word: "kilogram", pron: "/ˈkɪləˌɡræm/", kr: "킬로그램", cn: "千克 (qiān kè)", jp: "キログラム (きろぐらむ)", groupId: "wei" },
-      { word: "gram", pron: "/ɡræm/", kr: "그램", cn: "克 (kè)", jp: "グラム (ぐらむ)", groupId: "wei" },
-      { word: "liter", pron: "/ˈliːtər/", kr: "리터", cn: "升 (shēng)", jp: "リットル (りっとる)", groupId: "vol" },
-      { word: "milliliter", pron: "/ˈmɪlɪˌliːtər/", kr: "밀리리터", cn: "毫升 (háo shēng)", jp: "ミリリットル (みりりっとる)", groupId: "vol" },
-      { word: "table", pron: "/ˈteɪbl/", kr: "표", cn: "表格 (biǎo gé)", jp: "表 (ひょう)" }
+      // Models & Tools
+      { word: "tape diagram", pron: "/teɪp ˈdaɪəɡræm/", def: "A rectangular visual model used to show number relationships", kr: "테이프 다이어그램", cn: "带状图 (dài zhuàng tú)", jp: "テープ図 (てーぷず)", groupId: "model_diag" },
+      { word: "bar diagram", pron: "/bɑːr ˈdaɪəɡræm/", def: "A diagram using rectangular bars to show parts and wholes", kr: "막대 다이어그램", cn: "条形图 (tiáo xíng tú)", jp: "棒図 (ぼうず)", groupId: "model_diag" },
+      { word: "area model", pron: "/ˈɛəriə ˈmɒdl/", def: "A rectangular tool used to multiply numbers by finding smaller areas", kr: "넓이 모델", cn: "面积模型 (miàn jī mó xíng)", jp: "面積モデル (めんせきもでる)", groupId: "model" },
+      { word: "array", pron: "/əˈreɪ/", def: "An arrangement of objects or numbers in neat columns and rows", kr: "배열", cn: "阵列 (zhèn liè)", jp: "配列 (はいれつ)", groupId: "array" },
+      { word: "rectangular array", pron: "/rɛkˈtæŋɡjʊlər əˈreɪ/", def: "An array arranged in a rectangle shape with uniform rows and columns", kr: "직사각형 배열", cn: "矩形阵列 (jù xíng zhèn liè)", jp: "長方形配列 (ちょうほうけいはいれつ)", groupId: "array" },
+      { word: "rows", pron: "/roʊz/", def: "Lines of objects that go horizontally from left to right", kr: "행 (가로줄)", cn: "行 (xíng)", jp: "行 (ぎょう)", groupId: "grid" },
+      { word: "columns", pron: "/ˈkɒləmz/", def: "Lines of objects that go vertically straight up and down", kr: "열 (세로줄)", cn: "列 (liè)", jp: "列 (れつ)", groupId: "grid" },
+      { word: "number bond", pron: "/ˈnʌmbər bɒnd/", def: "A visual map showing how a whole number is split into parts", kr: "수 가르기/모으기 도표", cn: "数字键 (shù zì jiàn)", jp: "ナンバーボンド", groupId: "model" },
+      { word: "protractor", pron: "/proʊˈtræktər/", def: "An instrument shaped like a half-circle used to measure angles", kr: "각도기", cn: "量角器 (liáng jiǎo qì)", jp: "分度器 (ふんどき)", groupId: "tool" },
+      { word: "ruler", pron: "/ˈruːlər/", def: "A straight tool with markings used to measure length", kr: "자", cn: "尺子 (chǐ zi)", jp: "定規 (じょうぎ)", groupId: "tool" },
+      { word: "compass", pron: "/ˈkʌmpəs/", def: "A V-shaped tool with a pencil used to draw perfect circles", kr: "컴퍼스", cn: "圆规 (yuán guī)", jp: "コンパス (こんぱす)", groupId: "tool" }
     ];
 
     // Helper: Shuffle Array
@@ -266,8 +283,8 @@
       // Text-to-Speech
       const playTTS = () => {
         if ('speechSynthesis' in window) {
-          // Clean the word for better TTS (remove parentheses if any exist)
-          const cleanWord = quizList[currentIndex].word.replace(/\([^)]*\)/g, '').trim();
+          // Clean the word for better TTS (remove parentheses or slashes if any exist)
+          const cleanWord = quizList[currentIndex].word.split('/')[0].replace(/\([^)]*\)/g, '').trim();
           const utterance = new SpeechSynthesisUtterance(cleanWord);
           utterance.lang = 'en-US';
           utterance.rate = 0.85; 
@@ -371,19 +388,19 @@
             </div>
 
             {/* Question Card */}
-            <div className="bg-white rounded-3xl shadow-sm border border-slate-200 p-8 sm:p-12 text-center mb-8 relative flex flex-col items-center justify-center min-h-[220px]">
+            <div className="bg-white rounded-3xl shadow-sm border border-slate-200 p-8 sm:p-12 text-center mb-8 relative flex flex-col items-center justify-center min-h-[220px] overflow-hidden">
               <button 
                 onClick={playTTS}
-                className="absolute top-6 right-6 p-4 bg-slate-50 text-blue-600 rounded-full hover:bg-blue-100 hover:text-blue-700 transition shadow-sm border border-slate-200"
+                className="absolute top-4 right-4 sm:top-6 sm:right-6 p-4 bg-slate-50 text-blue-600 rounded-full hover:bg-blue-100 hover:text-blue-700 transition shadow-sm border border-slate-200"
                 title="Listen to pronunciation"
               >
                 <VolumeIcon />
               </button>
               
-              <h2 className="text-5xl sm:text-6xl md:text-7xl font-black text-slate-800 mb-4 tracking-tight capitalize">
+              <h2 className="text-4xl sm:text-5xl md:text-6xl font-black text-slate-800 mb-4 tracking-tight capitalize break-words px-4 leading-tight max-w-full">
                 {currentWord.word}
               </h2>
-              <p className="text-2xl sm:text-3xl text-slate-400 font-serif italic">
+              <p className="text-xl sm:text-2xl md:text-3xl text-slate-400 font-serif italic">
                 {currentWord.pron}
               </p>
             </div>
@@ -405,11 +422,11 @@
                     btnStyle = "bg-red-50 border-2 border-red-400 opacity-80";
                     statusIcon = <XIcon />;
                   } else {
-                    btnStyle = "bg-slate-50 border-2 border-slate-200 opacity-50";
+                    btnStyle = "bg-slate-50 border-slate-200 opacity-50";
                   }
                 }
 
-                // Make all 3 languages equal in size and prominence
+                // Add English Definition above CJK translations
                 return (
                   <button 
                     key={idx}
@@ -424,18 +441,25 @@
                       </div>
                     )}
 
-                    {/* Uniform Text Sizing for all 3 Languages */}
                     <div className={`w-full flex flex-col items-center justify-center gap-2 ${hasAnswered && isCorrectAnswer ? 'text-green-800' : hasAnswered && isSelected && !isCorrectAnswer ? 'text-red-800' : 'text-slate-700'}`}>
+                      
+                      {/* English Definition Box inside the button */}
+                      <div className="w-full text-center mb-2 pb-3 border-b border-slate-200/50">
+                        <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 block mb-1 opacity-70">Definition</span>
+                        <span className="text-sm sm:text-base font-bold leading-snug break-words">{opt.def}</span>
+                      </div>
+
+                      {/* Uniform Text Sizing for all 3 Languages */}
                       <span className="text-lg sm:text-xl font-bold w-full break-words">
-                        <span className="text-blue-500 text-sm font-black mr-2 opacity-60">KR</span> 
+                        <span className="text-blue-500 text-xs font-black mr-2 opacity-60">KR</span> 
                         {opt.kr}
                       </span>
                       <span className="text-lg sm:text-xl font-bold w-full break-words">
-                        <span className="text-red-500 text-sm font-black mr-2 opacity-60">CN</span> 
+                        <span className="text-red-500 text-xs font-black mr-2 opacity-60">CN</span> 
                         {opt.cn}
                       </span>
                       <span className="text-lg sm:text-xl font-bold w-full break-words">
-                        <span className="text-emerald-500 text-sm font-black mr-2 opacity-60">JP</span> 
+                        <span className="text-emerald-500 text-xs font-black mr-2 opacity-60">JP</span> 
                         {opt.jp}
                       </span>
                     </div>
